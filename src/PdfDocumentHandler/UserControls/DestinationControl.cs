@@ -176,7 +176,7 @@ public partial class DestinationControl : UserControl
     }
 
 
-    private void ButtonCopy_Click(object sender, EventArgs e)
+    private void ButtonCopyDestination_Click(object sender, EventArgs e)
     {
         CopyDestination();
     }
@@ -210,32 +210,45 @@ public partial class DestinationControl : UserControl
 
     private void CopyDestination()
     {
-        if (listViewDestinations.SelectedItems.Count > 0)
+        if (listViewDestinations.SelectedItems.Count != 1)
         {
-            var formDestination = new FormDestination();
+            return;
+        }
 
-            if (listViewDestinations.SelectedItems[0].Tag is Destination destination &&
-                formDestination.ShowDialog(destination) == DialogResult.OK)
-            {
-                destination = formDestination.GetDestination();
-                AddDestination(destination);
-            }
+        if (listViewDestinations.SelectedItems[0].Tag is not Destination srcDestination)
+        {
+            return;
+        }
+
+        var formDestination = new FormDestination();
+        var destinationToCopy = new Destination(srcDestination);
+
+        if (formDestination.ShowDialog(destinationToCopy) == DialogResult.OK)
+        {
+            var targetDestination = formDestination.GetDestination();
+            AddDestination(targetDestination);
         }
     }
 
 
     private void EditDestination()
     {
-        if (listViewDestinations.SelectedItems.Count > 0)
+        if (listViewDestinations.SelectedItems.Count != 1)
         {
-            var formDestination = new FormDestination();
+            return;
+        }
 
-            if (listViewDestinations.SelectedItems[0].Tag is Destination destination &&
-                formDestination.ShowDialog(destination) == DialogResult.OK)
-            {
-                destination = formDestination.GetDestination();
-                UpdateDestination(destination);
-            }
+        if (listViewDestinations.SelectedItems[0].Tag is not Destination srcDestination)
+        {
+            return;
+        }
+
+        var formDestination = new FormDestination();
+
+        if (formDestination.ShowDialog(srcDestination) == DialogResult.OK)
+        {
+            var destination = formDestination.GetDestination();
+            UpdateDestination(destination);
         }
     }
 
@@ -273,9 +286,11 @@ public partial class DestinationControl : UserControl
 
         if (destinationToUpdate != null)
         {
-            destinationToUpdate.Name        = destination.Name;
-            destinationToUpdate.Description = destination.Description;
-            destinationToUpdate.Location    = destination.Location;
+            destinationToUpdate.Name              = destination.Name;
+            destinationToUpdate.Description       = destination.Description;
+            destinationToUpdate.Location          = destination.Location;
+            destinationToUpdate.Template          = destination.Template;
+            destinationToUpdate.AddYearToLocation = destination.AddYearToLocation;
 
             UpdateDestinationInListView(destinationToUpdate);
         }
